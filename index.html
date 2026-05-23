@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Embedded Systems — Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --border: #e2e0da;
+  --border-strong: #c8c5bc;
+  --text: #1a1916;
+  --text-secondary: #6b6860;
+  --text-tertiary: #9e9b94;
+  --accent: #1a1916;
+  --success-bg: #c7f3cb;
+  --success-border: #76ab7a;
+  --success-text: #2d6e32;
+  --danger-bg: #ffd6d3;
+  --danger-border: #bd7771;
+  --danger-text: #8b2217;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+
+html { font-size: 16px; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* Layout */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.header-stat {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  font-family: var(--mono);
+}
+.header-stat span { color: var(--text); font-weight: 500; }
+
+.main {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+/* Start screen */
+.start-screen { max-width: 560px; margin: 3rem auto 0; }
+.start-screen h1 {
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+.start-screen .subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 2.5rem;
+  font-family: var(--mono);
+}
+.stat-row {
+  display:flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  flex-grow: 1;
+  gap: 10px;
+  margin-bottom: 2rem;
+}
+.stat-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+  flex: 1;
+  min-width: 120px;
+}
+
+.stat-cell.total {
+  flex-grow: 1;
+}
+
+.stat-cell .num {
+  font-size: 28px;
+  font-weight: 300;
+  font-family: var(--mono);
+  letter-spacing: -0.02em;
+  display: block;
+  margin-bottom: 2px;
+}
+.stat-cell .lbl {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.mode-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.mode-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  text-align: left;
+}
+.mode-card:hover { border-color: var(--border-strong); }
+.mode-card.active {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+}
+.mode-card .mode-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.mode-card .mode-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.mode-card .mode-icon {
+  font-family: var(--mono);
+  font-size: 18px;
+  margin-bottom: 10px;
+  color: var(--text-tertiary);
+}
+.btn-start {
+  width: 100%;
+  padding: 13px;
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: var(--sans);
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  transition: opacity 0.15s;
+}
+.btn-start:hover { opacity: 0.85; }
+
+/* Progress */
+.progress-track {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.p-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+  flex-shrink: 0;
+}
+.p-dot:hover { background: var(--border-strong); }
+.p-dot.current { background: var(--text); }
+.p-dot.ok { background: var(--success-border); }
+.p-dot.bad { background: var(--danger-border); }
+.p-dot.skipped { background: #d4c9b0; }
+
+/* Question */
+.q-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+}
+.q-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  letter-spacing: 0.04em;
+}
+.q-section-badge {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text-tertiary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+.q-text {
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.75rem;
+  color: var(--text);
+}
+
+/* Options */
+.options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.5rem; }
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface);
+  text-align: left;
+  width: 100%;
+  font-family: var(--sans);
+}
+.option:hover:not(.locked) { border-color: var(--border-strong); background: #fafaf8; }
+.option .opt-key {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-tertiary);
+  min-width: 14px;
+  padding-top: 1px;
+}
+.option.selected { border-color: var(--text); background: #f7f6f3; }
+.option.selected .opt-key { color: var(--text); }
+.option.correct { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
+.option.correct .opt-key { color: var(--success-text); }
+.option.wrong { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
+.option.wrong .opt-key { color: var(--danger-text); }
+.option.reveal { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
+.option.reveal .opt-key { color: var(--success-text); }
+.option.locked { cursor: default; }
+
+/* T/F */
+.tf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+.tf-btn {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 400;
+  font-family: var(--sans);
+  color: var(--text);
+  background: var(--surface);
+  transition: border-color 0.12s, background 0.12s;
+  letter-spacing: 0.01em;
+}
+.tf-btn:hover:not(.locked) { border-color: var(--border-strong); }
+.tf-btn.selected { border-color: var(--text); background: #f7f6f3; font-weight: 500; }
+.tf-btn.correct { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
+.tf-btn.wrong { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
+.tf-btn.reveal { border-color: var(--success-border); background: var(--success-bg); color: var(--success-text); }
+.tf-btn.locked { cursor: default; }
+
+/* Feedback */
+.feedback {
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 1.25rem;
+  font-family: var(--mono);
+}
+.feedback.ok { background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border); }
+.feedback.bad { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+
+/* Nav */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+.btn {
+  padding: 9px 20px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: var(--sans);
+  color: var(--text);
+  background: var(--surface);
+  transition: background 0.12s, border-color 0.12s;
+  font-weight: 400;
+}
+.btn:hover:not(:disabled) { background: #f0efe9; border-color: var(--border-strong); }
+.btn:disabled { opacity: 0.3; cursor: default; }
+.btn.primary {
+  background: var(--text);
+  color: white;
+  border-color: var(--text);
+}
+.btn.primary:hover { opacity: 0.85; }
+.nav-center { font-size: 12px; color: var(--text-tertiary); font-family: var(--mono); }
+
+/* Section divider */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 2rem 0 1.75rem;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  font-family: var(--mono);
+}
+.section-divider::before, .section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Results */
+.results-wrap { max-width: 560px; margin: 0 auto; }
+.score-hero {
+  text-align: center;
+  padding: 3rem 1.5rem 2.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 1.25rem;
+}
+.score-hero .big-num {
+  font-size: 72px;
+  font-weight: 300;
+  font-family: var(--mono);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.score-hero .grade-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+.r-cell {
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 0.75rem;
+  text-align: center;
+}
+.r-cell .rn { font-size: 22px; font-weight: 300; font-family: var(--mono); letter-spacing: -0.02em; }
+.r-cell .rl { font-size: 11px; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+.btn-retake {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 13px;
+  font-family: var(--sans);
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+.btn-retake:hover { background: var(--bg); border-color: var(--border-strong); }
+
+/* Review */
+.review-section { margin-top: 2rem; }
+.review-section h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-tertiary);
+  font-weight: 400;
+  font-family: var(--mono);
+  margin-bottom: 1rem;
+}
+.review-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.review-item:last-child { border-bottom: none; }
+.review-qnum {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text-tertiary);
+  margin-bottom: 5px;
+}
+.review-qtext {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 6px;
+  font-weight: 300;
+}
+.review-your {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--danger-text);
+  margin-bottom: 2px;
+}
+.review-correct {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--success-text);
+}
+
+/* Unanswered notice */
+.notice {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  font-family: var(--mono);
+  padding: 8px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .main { padding: 1.5rem 1rem 3rem; }
+  .site-header { padding: 0 1rem; }
+  .q-text { font-size: 16px; }
+  .header-stat { display: none; }
+  .results-grid, .stat-row { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="#">Embedded Systems</a>
+  <div class="header-right">
+    <div class="header-stat" id="hdr-stat">—</div>
+  </div>
+</header>
+
+<main class="main" id="app"></main>
+
+<script>
+const ANSWERS = {
+  Q1:'c', Q2:'b', Q3:'d', Q4:'b', Q5:'a', Q6:'b', Q7:'c', Q8:'d', Q9:'d', Q10:'b',
+  Q11:'b', Q12:'b', Q13:'d', Q14:'a', Q15:'d', Q16:'a', Q17:'a', Q18:'c', Q19:'a', Q20:'b',
+  Q21:'d', Q22:'a', Q23:'b', Q24:'c', Q25:'d', Q26:'a', Q27:'c', Q28:'c', Q29:'b', Q30:'c',
+  Q31:'b', Q32:'b', Q33:'b', Q34:'b', Q35:'c', Q36:'d', Q37:'d', Q38:'b', Q39:'c', Q40:'c',
+  Q41:'c', Q42:'b', Q43:'a', Q44:'a', Q45:'b', Q46:'a', Q47:'c', Q48:'b', Q49:'b', Q50:'b',
+  Q51:'a', Q52:'a', Q53:'c', Q54:'d', Q55:'a', Q56:'b', Q57:'c', Q58:'d', Q59:'b', Q60:'b',
+  Q61:'c', Q62:'a', Q63:'b', Q64:'a', Q65:'a', Q66:'a', Q67:'c', Q68:'a', Q69:'b', Q70:'c',
+  Q71:'c', Q72:'b', Q73:'b', Q74:'a', Q75:'a', Q76:'a', Q77:'b', Q78:'c', Q79:'c', Q80:'a',
+  Q81:'d', Q82:true, Q83:false, Q84:true, Q85:false, Q86:true, Q87:true, Q88:true, Q89:false, Q90:false,
+  Q91:false, Q92:true, Q93:false, Q94:true, Q95:'c', Q96:'d', Q97:'a', Q98:'d', Q99:'a', Q100:'a',
+  Q101:'b', Q102:'a', Q103:'d', Q104:'b', Q105:'c', Q106:'a', Q107:'d', Q108:'d', Q109:'b', Q110:'c',
+  Q111:'c', Q112:'c', Q113:'b', Q114:'d', Q115:false, Q116:true, Q117:true, Q118:true, Q119:false, Q120:true,
+  Q121:true, Q122:true, Q123:false, Q124:true, Q125:false, Q126:false, Q127:false
+};
+
+const QUESTIONS = [
+  // Exercise 1: Microcontroller Basics
+  {id:'Q1',type:'mcq',section:'Ex 1',text:'A microcontroller at-least should consist of:',options:{a:'RAM, ROM, I/O ports and timers',b:'CPU, RAM, I/O ports and timers',c:'CPU, RAM, ROM, I/O ports and timers',d:'CPU, ROM, I/O ports and timers'}},
+  {id:'Q2',type:'mcq',section:'Ex 1',text:'Unlike microprocessors, microcontrollers make use of batteries because they have:',options:{a:'high power dissipation',b:'low power consumption',c:'low voltage consumption',d:'low current consumption'}},
+  {id:'Q3',type:'mcq',section:'Ex 1',text:'What is the order decided by a processor or the CPU of a controller to execute an instruction?',options:{a:'decode, fetch, execute',b:'execute, fetch, decode',c:'fetch, execute, decode',d:'fetch, decode, execute'}},
+  {id:'Q4',type:'mcq',section:'Ex 1',text:'If we say microcontroller is 8-bit then here 8-bit denotes size of:',options:{a:'Data Bus',b:'ALU',c:'Control Bus',d:'Address Bus'}},
+  {id:'Q5',type:'mcq',section:'Ex 1',text:'How are the performance and the computer capability affected by increasing its internal bus width?',options:{a:'it increases and turns better',b:'it decreases',c:'remains the same',d:'internal bus width doesn\'t affect the performance in any way'}},
+  {id:'Q6',type:'mcq',section:'Ex 1',text:'Abbreviate CISC and RISC.',options:{a:'Complete Instruction Set Computer, Reduced Instruction Set Computer',b:'Complex Instruction Set Computer, Reduced Instruction Set Computer',c:'Complex Instruction Set Computer, Reliable Instruction Set Computer',d:'Complete Instruction Set Computer, Reliable Instruction Set Computer'}},
+  {id:'Q7',type:'mcq',section:'Ex 1',text:'Give the names of the buses present in a controller for transferring data from one place to another?',options:{a:'data bus, address bus',b:'data bus',c:'data bus, address bus, control bus',d:'address bus'}},
+  {id:'Q8',type:'mcq',section:'Ex 1',text:'What is the file extension that is loaded in a microcontroller for executing any instruction?',options:{a:'.doc',b:'.c',c:'.txt',d:'.hex'}},
+  {id:'Q9',type:'mcq',section:'Ex 1',text:'What is the most appropriate criterion for choosing the right microcontroller of our choice?',options:{a:'speed',b:'availability',c:'ease with the product',d:'all of the mentioned'}},
+  {id:'Q10',type:'mcq',section:'Ex 1',text:'Why microcontrollers are not called general purpose computers?',options:{a:'because they have built in RAM and ROM',b:'because they design to perform dedicated task',c:'because they are cheap',d:'because they consume low power'}},
+  {id:'Q11',type:'mcq',section:'Ex 1',text:'How many types of architectures are available, for designing a device that is able to work on its own?',options:{a:'3',b:'2',c:'1',d:'4'}},
+  {id:'Q12',type:'mcq',section:'Ex 1',text:'Which architecture is followed by general purpose microprocessors?',options:{a:'Harvard architecture',b:'Von Neumann architecture',c:'None of the mentioned',d:'All of the mentioned'}},
+  {id:'Q13',type:'mcq',section:'Ex 1',text:'Which architecture involves both the volatile and the non volatile memory?',options:{a:'Harvard architecture',b:'Von Neumann architecture',c:'None of the mentioned',d:'All of the mentioned'}},
+  {id:'Q14',type:'mcq',section:'Ex 1',text:'Which architecture provides separate buses for program and data memory?',options:{a:'Harvard architecture',b:'Von Neumann architecture',c:'None of the mentioned',d:'All of the mentioned'}},
+
+  // Exercise 2: 8051 Microcontroller
+  {id:'Q15',type:'mcq',section:'Ex 2',text:'8051 microcontrollers are manufactured by which of the following companies?',options:{a:'Atmel',b:'Philips',c:'Intel',d:'All of the mentioned'}},
+  {id:'Q16',type:'mcq',section:'Ex 2',text:'8051 µC has RAM of:',options:{a:'128 bytes',b:'256 bytes',c:'64 bytes',d:'512 bytes'}},
+  {id:'Q17',type:'mcq',section:'Ex 2',text:'8051 series has how many 16 bit registers?',options:{a:'2',b:'3',c:'1',d:'0'}},
+  {id:'Q18',type:'mcq',section:'Ex 2',text:'When 8051 wakes up then 0x00 is loaded to which register?',options:{a:'PSW',b:'SP',c:'PC',d:'None of the mentioned'}},
+  {id:'Q19',type:'mcq',section:'Ex 2',text:'When the microcontroller executes some arithmetic operations, then the flag bits of which register are affected?',options:{a:'PSW',b:'SP',c:'DPTR',d:'PC'}},
+  {id:'Q20',type:'mcq',section:'Ex 2',text:'How are the status of the carry, auxiliary carry and parity flag affected if the write instruction MOV A,#9C / ADD A,#64H',options:{a:'CY=0, AC=0, P=0',b:'CY=1, AC=1, P=0',c:'CY=0, AC=1, P=0',d:'CY=1, AC=1, P=1'}},
+  {id:'Q21',type:'mcq',section:'Ex 2',text:'How are the bits of the register PSW affected if we select Bank2 of 8051?',options:{a:'PSW.5=0 and PSW.4=1',b:'PSW.2=0 and PSW.3=1',c:'PSW.3=1 and PSW.4=1',d:'PSW.3=0 and PSW.4=1'}},
+  {id:'Q22',type:'mcq',section:'Ex 2',text:'If we push data onto the stack then the stack pointer:',options:{a:'increases with every push',b:'decreases with every push',c:'increases & decreases with every push',d:'none of the mentioned'}},
+  {id:'Q23',type:'mcq',section:'Ex 2',text:'On power up, the 8051 uses which RAM locations for register R0-R7?',options:{a:'00-2F',b:'00-07',c:'00-7F',d:'00-0F'}},
+  {id:'Q24',type:'mcq',section:'Ex 2',text:'How many bytes of bit addressable memory is present in 8051 based microcontrollers?',options:{a:'8 bytes',b:'32 bytes',c:'16 bytes',d:'128 bytes'}},
+  {id:'Q25',type:'mcq',section:'Ex 2',text:'To initialize any port as an output port what value is to be given to it?',options:{a:'0xFF',b:'0x00',c:'0x01',d:'A port is by default an output port'}},
+  {id:'Q26',type:'mcq',section:'Ex 2',text:'Which out of the four ports of 8051 needs a pull-up resistor for using it as an input or an output port?',options:{a:'PORT 0',b:'PORT 1',c:'PORT 2',d:'PORT 3'}},
+  {id:'Q27',type:'mcq',section:'Ex 2',text:'Which of the ports act as the 16 bit address lines for transferring data through it?',options:{a:'PORT 0 and PORT 1',b:'PORT 1 and PORT 2',c:'PORT 0 and PORT 2',d:'PORT 1 and PORT 3'}},
+  {id:'Q28',type:'mcq',section:'Ex 2',text:'Which instruction is used to check the status of a single bit?',options:{a:'MOV A,PO',b:'ADD A,#05H',c:'JNB P0.0, label',d:'CLR P0.05H'}},
+  {id:'Q29',type:'mcq',section:'Ex 2',text:'Which addressing mode is used in pushing or popping any element on or from the stack?',options:{a:'immediate',b:'direct',c:'indirect',d:'register'}},
+  {id:'Q30',type:'mcq',section:'Ex 2',text:'Which operator is the most important while assigning any instruction as register indirect instruction?',options:{a:'$',b:'#',c:'@',d:'&'}},
+  {id:'Q31',type:'mcq',section:'Ex 2',text:'What is the advantage of register indirect addressing mode?',options:{a:'it makes use of registers R0 and R1',b:'it uses the data dynamically',c:'it makes use of operator @',d:'it is easy'}},
+  {id:'Q32',type:'mcq',section:'Ex 2',text:'Which of the following comes under the indexed addressing mode?',options:{a:'MOVX A, @DPTR',b:'MOVC @A+DPTR,A',c:'MOV A,RO',d:'MOV @RO,A'}},
+  {id:'Q33',type:'mcq',section:'Ex 2',text:'Is this a valid statement? SETB A',options:{a:'yes',b:'no',c:'cant be determined',d:'none of the mentioned'}},
+  {id:'Q34',type:'mcq',section:'Ex 2',text:'Which of the following registers are not bit addressable?',options:{a:'P1',b:'SP',c:'A',d:'PSW'}},
+  {id:'Q35',type:'mcq',section:'Ex 2',text:'Which instruction is used to check the status of a single bit?',options:{a:'SETB P1.4',b:'CPL A',c:'JNB P0.0, label',d:'CLR P0.05H'}},
+  {id:'Q36',type:'mcq',section:'Ex 2',text:'Which instructions have no effect on the flags of PSW?',options:{a:'ANL',b:'ORL',c:'XRL',d:'All of the mentioned'}},
+  {id:'Q37',type:'mcq',section:'Ex 2',text:'How are the bits of the register PSW affected if we select Bank1 of 8051?',options:{a:'PSW.3=0 and PSW.4=0',b:'PSW.4=1 and PSW.3=0',c:'PSW.3=1 and PSW.4=1',d:'PSW.4=0 and PSW.3=1'}},
+  {id:'Q38',type:'mcq',section:'Ex 2',text:'On power up, the 8051 uses which RAM locations for register R0-R7?',options:{a:'00-2F',b:'00-07',c:'00-7F',d:'00-0F'}},
+  {id:'Q39',type:'mcq',section:'Ex 2',text:'How many bytes of bit addressable memory is present in 8051 based micro controllers?',options:{a:'8 bytes',b:'32 bytes',c:'16 bytes',d:'128 bytes'}},
+  {id:'Q40',type:'mcq',section:'Ex 2',text:'When we add two numbers the destination address must always be:',options:{a:'some immediate data',b:'any register',c:'accumulator',d:'memory'}},
+  {id:'Q41',type:'mcq',section:'Ex 2',text:'The result of the statement: DEC 55H is:',options:{a:'54 H',b:'36 H',c:'[55H]-1',d:'none of the mentioned'}},
+  {id:'Q42',type:'mcq',section:'Ex 2',text:'Is this a valid statement? PUSH R5',options:{a:'yes',b:'no',c:'can\'t be determined',d:'none of the mentioned'}},
+  {id:'Q43',type:'mcq',section:'Ex 2',text:'Is this a valid statement? CPL A',options:{a:'yes',b:'no',c:'can\'t be determined',d:'none of the mentioned'}},
+  {id:'Q44',type:'mcq',section:'Ex 2',text:'Is this a valid statement? MOV P2,P1',options:{a:'yes',b:'no',c:'can\'t be determined',d:'none of the mentioned'}},
+  {id:'Q45',type:'mcq',section:'Ex 2',text:'Is this a valid statement? MOV R1, R3',options:{a:'yes',b:'no',c:'can\'t be determined',d:'none of the mentioned'}},
+  {id:'Q46',type:'mcq',section:'Ex 2',text:'Which of the following commands will copy the contents of location 4H to the accumulator?',options:{a:'MOV A, 04H',b:'MOV A, L4',c:'MOV R4, A',d:'MOV 04H, A'}},
+  {id:'Q47',type:'mcq',section:'Ex 2',text:'Which of the following command will copy the contents of RAM whose address is in register 0 to port 1?',options:{a:'MOV @P1, R0',b:'MOV @R0, P1',c:'MOV P1, @R0',d:'MOV P1, R0'}},
+  {id:'Q48',type:'mcq',section:'Ex 2',text:'The following program will cause the 8051 to be stuck in a loop:<br>LOOP: MOV A, #00H<br>JNZ LOOP',options:{a:'True',b:'False'}},
+  {id:'Q49',type:'mcq',section:'Ex 2',text:'The contents of the accumulator after this operation MOV A,#2BH / ORL A,00H will be:',options:{a:'1B H',b:'2B H',c:'3B H',d:'4B H'}},
+  {id:'Q50',type:'mcq',section:'Ex 2',text:'The I/O port that does not have a dual-purpose role is:',options:{a:'port 0',b:'port 1',c:'port 2',d:'port 3'}},
+  {id:'Q51',type:'mcq',section:'Ex 2',text:'The following command will copy the accumulator to the location whose address is 23H: MOV 23H,A',options:{a:'True',b:'False'}},
+  {id:'Q52',type:'mcq',section:'Ex 2',text:'The special function registers can be referred to by their hex addresses or by their register names.',options:{a:'True',b:'False'}},
+  {id:'Q53',type:'mcq',section:'Ex 2',text:'The number of data registers is:',options:{a:'8',b:'16',c:'32',d:'64'}},
+  {id:'Q54',type:'mcq',section:'Ex 2',text:'Which of the following commands will move the value at port 3 to register 2?',options:{a:'MOV P2, R3',b:'MOV R3, P2',c:'MOV 3P, R2',d:'MOV R2, P3'}},
+  {id:'Q55',type:'mcq',section:'Ex 2',text:'This program code will read data from port 0 and write it to port 2, and it will stop looping when bit 3 of port 2 is set:<br>STAT: MOV A, PO<br>MOV P2, A<br>JNB P2.3, STAT',options:{a:'True',b:'False'}},
+  {id:'Q56',type:'mcq',section:'Ex 2',text:'This program code will be executed once:<br>STAT: MOV A, #01H<br>JNZ STAT',options:{a:'True',b:'False'}},
+  {id:'Q57',type:'mcq',section:'Ex 2',text:'Which of the following instructions will move the contents of register 3 to the accumulator?',options:{a:'MOV 3R, A',b:'MOV R3, A',c:'MOV A, R3',d:'MOV A, 3R'}},
+  {id:'Q58',type:'mcq',section:'Ex 2',text:'Which of the following statements will add the accumulator and register 3?',options:{a:'ADD @R3, @A',b:'ADD @A, R3',c:'ADD R3, A',d:'ADD A, R3'}},
+  {id:'Q59',type:'mcq',section:'Ex 2',text:'Data transfer from I/O to external data memory can only be done with the MOV command.',options:{a:'True',b:'False'}},
+  {id:'Q60',type:'mcq',section:'Ex 2',text:'Which of the following commands will move the number 27H into the accumulator?',options:{a:'MOV A, P27',b:'MOV A, #27H',c:'MOV A, 27H',d:'MOV A, @27'}},
+  {id:'Q61',type:'mcq',section:'Ex 2',text:'The internal RAM memory of the 8051 is:',options:{a:'32 bytes',b:'64 bytes',c:'128 bytes',d:'256 bytes'}},
+  {id:'Q62',type:'mcq',section:'Ex 2',text:'This program code will be executed continuously:<br>STAT: MOV A, #01H<br>JNZ STAT',options:{a:'True',b:'False'}},
+  {id:'Q63',type:'mcq',section:'Ex 2',text:'The 8051 has ___ 16-bit counter/timers:',options:{a:'1',b:'2',c:'3',d:'4'}},
+  {id:'Q64',type:'mcq',section:'Ex 2',text:'Data transfer from I/O to external data memory can only be done with the MOVX command.',options:{a:'True',b:'False'}},
+  {id:'Q65',type:'mcq',section:'Ex 2',text:'The special function registers are maintained in the next 128 locations after the general-purpose data storage and stack.',options:{a:'True',b:'False'}},
+  {id:'Q66',type:'mcq',section:'Ex 2',text:'This statement will set the address of the bit to 1 (8051 Micro-controller): SETB 01H',options:{a:'True',b:'False'}},
+  {id:'Q67',type:'mcq',section:'Ex 2',text:'MOV A, @R1 will:',options:{a:'copy R1 to the accumulator',b:'copy the accumulator to R1',c:'copy the contents of memory whose address is in R1 to the accumulator',d:'copy the accumulator to the contents of memory whose address is in R1'}},
+  {id:'Q68',type:'mcq',section:'Ex 2',text:'A label is used to name a single line of code.',options:{a:'True',b:'False'}},
+  {id:'Q69',type:'mcq',section:'Ex 2',text:'The following program will receive data from port 1, determine whether bit 2 is high, and then send the number FFH to port 3:<br>READ: MOV A, Pl<br>ANL A, #02H<br>CJNE A, #02H, READ<br>MOV P3,#FFH',options:{a:'True',b:'False'}},
+  {id:'Q70',type:'mcq',section:'Ex 2',text:'The I/O ports that are used as address and data for external memory are:',options:{a:'ports 1 and 2',b:'ports 1 and 3',c:'ports 0 and 2',d:'ports 0 and 3'}},
+  {id:'Q71',type:'mcq',section:'Ex 2',text:'The 8051 has ___ parallel I/O ports.',options:{a:'2',b:'3',c:'4',d:'5'}},
+  {id:'Q72',type:'mcq',section:'Ex 2',text:'The total external data memory that can be interfaced to the 8051 is:',options:{a:'32K',b:'64K',c:'128K',d:'256K'}},
+  {id:'Q73',type:'mcq',section:'Ex 2',text:'Which of the following instructions will move the contents of the accumulator to register 6?',options:{a:'MOV 6R, A',b:'MOV R6, A',c:'MOV A, 6R',d:'MOV A, R6'}},
+  {id:'Q74',type:'mcq',section:'Ex 2',text:'The following command will rotate the 8 bits of the accumulator one position to the left: RL A',options:{a:'True',b:'False'}},
+  {id:'Q75',type:'mcq',section:'Ex 2',text:'An alternate function of port pin P3.0 (RXD) in the 8051 is:',options:{a:'serial port input',b:'serial port output',c:'memory write strobe',d:'memory read strobe'}},
+  {id:'Q76',type:'mcq',section:'Ex 2',text:'Which of the following instructions will load the value 35H into the high byte of timer 0?',options:{a:'MOV TH0, #35H',b:'MOV TH0, 35H',c:'MOV T0, #35H',d:'MOV T0, 35H'}},
+  {id:'Q77',type:'mcq',section:'Ex 2',text:'Bit-addressable memory locations are:',options:{a:'10H through 1FH',b:'20H through 2FH',c:'30H through 3FH',d:'40H through 4FH'}},
+  {id:'Q78',type:'mcq',section:'Ex 2',text:'The 8-bit address bus allows access to an address range of:',options:{a:'0000 to FFFFH',b:'000 to FFFH',c:'00 to FFH',d:'0 to FH'}},
+  {id:'Q79',type:'mcq',section:'Ex 2',text:'The contents of the accumulator after this operation MOV A,#0BH / ANL A,#2CH will be:',options:{a:'11010111',b:'11011010',c:'00001000',d:'00101000'}},
+  {id:'Q80',type:'mcq',section:'Ex 2',text:'The last 96 locations in the internal data memory are reserved for general-purpose data storage and stack.',options:{a:'Yes',b:'False'}},
+  {id:'Q81',type:'mcq',section:'Ex 2',text:'Microcontrollers often have:',options:{a:'CPUs',b:'RAM',c:'ROM',d:'all of the above'}},
+
+  // Exercise 2 True/False
+  {id:'Q82',type:'tf',section:'Ex 2 (T/F)',text:'8051 is an 8-bit microcontroller'},
+  {id:'Q83',type:'tf',section:'Ex 2 (T/F)',text:'Port 0 has internal pull-up resistors'},
+  {id:'Q84',type:'tf',section:'Ex 2 (T/F)',text:'The 8051 has 4KB of on-chip ROM'},
+  {id:'Q85',type:'tf',section:'Ex 2 (T/F)',text:'The internal RAM size of the 8051 is 256 bytes'},
+  {id:'Q86',type:'tf',section:'Ex 2 (T/F)',text:'The Stack Pointer (SP) is 8-bit wide'},
+  {id:'Q87',type:'tf',section:'Ex 2 (T/F)',text:'The 8051 has 5 interrupt sources'},
+  {id:'Q88',type:'tf',section:'Ex 2 (T/F)',text:'All I/O ports in 8051 are bit-addressable'},
+  {id:'Q89',type:'tf',section:'Ex 2 (T/F)',text:'The 8051 has an onboard Analog to Digital Converter (ADC)'},
+  {id:'Q90',type:'tf',section:'Ex 2 (T/F)',text:'The MOV instruction can move data directly from one memory location to another'},
+  {id:'Q91',type:'tf',section:'Ex 2 (T/F)',text:'Upon reset, the Stack Pointer (SP) register contains 00H'},
+  {id:'Q92',type:'tf',section:'Ex 2 (T/F)',text:'The PSW register is bit-addressable'},
+  {id:'Q93',type:'tf',section:'Ex 2 (T/F)',text:'Stack Pointer Direct address is 81H and it is only Bit-addressable'},
+  {id:'Q94',type:'tf',section:'Ex 2 (T/F)',text:'The statement LCALL READ passes control to the line labelled READ'},
+
+  // Exercise 3: Arduino Uno
+  {id:'Q95',type:'mcq',section:'Ex 3',text:'What is Arduino?',options:{a:'Programming language',b:'Image editing software',c:'Open-source electronics platform',d:'Text editor'}},
+  {id:'Q96',type:'mcq',section:'Ex 3',text:'What language is a typical Arduino code based on?',options:{a:'Assembly Code',b:'Python',c:'Java',d:'C/C++'}},
+  {id:'Q97',type:'mcq',section:'Ex 3',text:'What language is the Arduino IDE built on?',options:{a:'Java',b:'HTML',c:'C/C++',d:'Python'}},
+  {id:'Q98',type:'mcq',section:'Ex 3',text:'Arduino IDE consists of 2 functions. What are they?',options:{a:'Loop() and build() and setup()',b:'Build() and loop()',c:'Setup() and build()',d:'Setup() and loop()'}},
+  {id:'Q99',type:'mcq',section:'Ex 3',text:'Arduino Codes are referred to as ___ in the Arduino IDE.',options:{a:'sketches',b:'drawings',c:'links',d:'notes'}},
+  {id:'Q100',type:'mcq',section:'Ex 3',text:'What is the use of the Arduino.h header file?',options:{a:'It enables the programmer to access all of Arduino\'s core functionality',b:'It doesn\'t have any use and can be omitted at any point of time in the code',c:'It gives root access to the microcontroller\'s file system',d:'It allows other people to create libraries for the Arduino code'}},
+  {id:'Q101',type:'mcq',section:'Ex 3',text:'What is the use of the Vin pin present on some Arduino Boards?',options:{a:'To ground the Arduino Board',b:'To power the Arduino Board',c:'To provide a 5V output',d:'Is used for plugging in 3V supply'}},
+  {id:'Q102',type:'mcq',section:'Ex 3',text:'What is the correct execution process of an Arduino code?',options:{a:'Editor Preprocessor Compiler',b:'Preprocessor Editor Compiler',c:'Compiler Preprocessor Editor',d:'Editor Compiler Preprocessor'}},
+  {id:'Q103',type:'mcq',section:'Ex 3',text:'What is the microcontroller used in Arduino UNO?',options:{a:'ATmega32114',b:'AT91SAM3X8E',c:'ATmega2560',d:'ATmega328p'}},
+  {id:'Q104',type:'mcq',section:'Ex 3',text:'What is the use for the 2 serial pins on the Arduino Diecimila?',options:{a:'To send PWM signals',b:'To send and receive Serial TTL signals',c:'To send and receive GPIO digital signals',d:'To receive analog signals'}},
+  {id:'Q105',type:'mcq',section:'Ex 3',text:'Is the Arduino code an Object-Oriented programming language or a Procedural programming language?',options:{a:'The Arduino Code follows the Top-Down Procedural ideology',b:'The Arduino Code follows a custom Procedural Ideology',c:'The Arduino Code follows the Object-Oriented ideology',d:'The Arduino Code follows the Bottom-Up Procedural ideology'}},
+  {id:'Q106',type:'mcq',section:'Ex 3',text:'What is the difference between an IDE and a compiler?',options:{a:'The compiler executes the code while the IDE gives a graphical environment for writing the code',b:'The compiler links the code to the respective files and the IDE takes it from there',c:'The compiler and the IDE are the same thing',d:'The IDE executes the code while the compiler gives a graphical environment for writing the code'}},
+  {id:'Q107',type:'mcq',section:'Ex 3',text:'What will be the output of the following Arduino code?<br>#define X 10;<br>void setup() {<br>&nbsp;&nbsp;x=0;<br>&nbsp;&nbsp;Serial.begin(9600);<br>&nbsp;&nbsp;Serial.print(X);<br>}<br>void loop() {<br>&nbsp;&nbsp;//Do nothing...<br>}',options:{a:'0xAB',b:'xa',c:'(blank)',d:'Error'}},
+  {id:'Q108',type:'mcq',section:'Ex 3',text:'How many times does the setup() function run on every startup of the Arduino System?',options:{a:'4',b:'5',c:'2',d:'1'}},
+  {id:'Q109',type:'mcq',section:'Ex 3',text:'What is the output of "pin1" if "pin2" is sent "1011" where 1 is 5V and 0 is OV?<br>int pin1 = 12;<br>int pin2 = 11;<br>void setup() {<br>&nbsp;&nbsp;pinMode (pin1, OUTPUT);<br>&nbsp;&nbsp;pinMode(pin2, INPUT);<br>&nbsp;&nbsp;Serial.begin(9600);<br>}<br>void loop() {<br>&nbsp;&nbsp;if (digitalRead(pin2)==1){<br>&nbsp;&nbsp;&nbsp;&nbsp;digitalWrite(pin1,LOW);<br>&nbsp;&nbsp;}<br>&nbsp;&nbsp;else if (digitalRead(pin2)==0) {<br>&nbsp;&nbsp;&nbsp;&nbsp;digitalWrite(pin1, HIGH);<br>&nbsp;&nbsp;}<br>}',options:{a:'1110',b:'0100',c:'1111',d:'1011'}},
+  {id:'Q110',type:'mcq',section:'Ex 3',text:'What is the full form of EEPROM?',options:{a:'Electrically Encoded Programmable Read Only Memory',b:'Encrypted Electronic Programmable Read Only Memory',c:'Electrically Erasable Programmable Read Only Memory',d:'Electronic Embedded Programmable Read Only Memory'}},
+  {id:'Q111',type:'mcq',section:'Ex 3',text:'What type of signal does the analogWrite() function output?',options:{a:'Pulse Code Modulated Signal',b:'Frequency Modulated Signal',c:'Pulse Width Modulated Signal',d:'Pulse Amplitude Modulated Signal'}},
+  {id:'Q112',type:'mcq',section:'Ex 3',text:'What is the purpose of the following Arduino code?<br>void setup() {<br>&nbsp;&nbsp;Serial.begin(9600);<br>}<br>void loop() {<br>&nbsp;&nbsp;Serial.write(40);<br>}',options:{a:'Send a signal to pin 40 on the Arduino board',b:'Send a octal number of 40 through the Serial pins',c:'Send a byte with value 40 through the Serial pins',d:'Send a hexadecimal number of 40 through the Serial pins'}},
+  {id:'Q113',type:'mcq',section:'Ex 3',text:'What is the output of the program given below if a voltage of 5V is supplied to the pin corresponding to the A0 pin on an Arduino UNO?<br>void setup() {<br>&nbsp;&nbsp;Serial.begin(9600);<br>&nbsp;&nbsp;pinMode (A0, INPUT);<br>}<br>void loop() {<br>&nbsp;&nbsp;int s = analogRead(A0);<br>&nbsp;&nbsp;Serial.println(s);<br>}',options:{a:'0',b:'1024',c:'null',d:'Error'}},
+  {id:'Q114',type:'mcq',section:'Ex 3',text:'What mode should we put the Arduino pin to, in order for object detection to work with the Ultrasonic Sensor?',options:{a:'TDM',b:'PCM',c:'Analog',d:'Digital'}},
+
+  // Exercise 3 True/False
+  {id:'Q115',type:'tf',section:'Ex 3 (T/F)',text:'The Arduino Uno operates at 3.3V'},
+  {id:'Q116',type:'tf',section:'Ex 3 (T/F)',text:'The Arduino Uno has 14 digital I/O pins'},
+  {id:'Q117',type:'tf',section:'Ex 3 (T/F)',text:'The Arduino Uno features 6 analog inputs'},
+  {id:'Q118',type:'tf',section:'Ex 3 (T/F)',text:'The Arduino Uno uses the ATmega328P'},
+  {id:'Q119',type:'tf',section:'Ex 3 (T/F)',text:'The Arduino Uno has built-in Wi-Fi connectivity'},
+  {id:'Q120',type:'tf',section:'Ex 3 (T/F)',text:'The Arduino Uno can be powered via USB'},
+  {id:'Q121',type:'tf',section:'Ex 3 (T/F)',text:'The board runs at a 16 MHz clock speed'},
+  {id:'Q122',type:'tf',section:'Ex 3 (T/F)',text:'The Arduino IDE is the primary software for programming the Uno'},
+  {id:'Q123',type:'tf',section:'Ex 3 (T/F)',text:'The Uno has 4 hardware serial ports (UARTs)'},
+  {id:'Q124',type:'tf',section:'Ex 3 (T/F)',text:'The Arduino Uno is open-source hardware'},
+  {id:'Q125',type:'tf',section:'Ex 3 (T/F)',text:'The analog-to-digital converter (ADC) on the Uno is 12-bit'},
+  {id:'Q126',type:'tf',section:'Ex 3 (T/F)',text:'The Arduino Uno can directly power high-current devices like motors'},
+  {id:'Q127',type:'tf',section:'Ex 3 (T/F)',text:'The USB port on the Uno is used only for power'}
+];
+
+let state = { screen: 'start', mode: 'exam', current: 0, answers: {}, submitted: false };
+
+function $(id) { return document.getElementById(id); }
+function app() { return $('app'); }
+
+function updateHeader() {
+  const stat = $('hdr-stat');
+  if (state.screen === 'exam') {
+    const answered = Object.keys(state.answers).length;
+    stat.innerHTML = `<span>${answered}</span> / ${QUESTIONS.length} answered`;
+  } else if (state.screen === 'results') {
+    stat.innerHTML = 'Results';
+  } else {
+    stat.innerHTML = '—';
+  }
+}
+
+function render() {
+  updateHeader();
+  if (state.screen === 'start') renderStart();
+  else if (state.screen === 'exam') renderExam();
+  else if (state.screen === 'results') renderResults();
+}
+
+function renderStart() {
+  const total = QUESTIONS.length;
+  const totalMcq = QUESTIONS.filter(q => q.type === 'mcq').length;
+  const totalTf = QUESTIONS.filter(q => q.type === 'tf').length;
+  
+  app().innerHTML = `
+    <div class="start-screen">
+      <h1>Embedded Systems<br>Question Bank</h1>
+      <div class="stat-row">
+        <div class="stat-cell"><span class="num">${totalMcq}</span><span class="lbl">MCQ</span></div>
+        <div class="stat-cell"><span class="num">${totalTf}</span><span class="lbl">True / False</span></div>
+        <div class="stat-cell total"><span class="num">${total}</span><span class="lbl">Total</span></div>
+      </div>
+      <div class="mode-cards">
+        <div class="mode-card ${state.mode==='exam'?'active':''}" onclick="setMode('exam')">
+          <div class="mode-icon">[ ]</div>
+          <div class="mode-title">Exam mode</div>
+          <div class="mode-desc">Answer all questions, then submit to see your score.</div>
+        </div>
+        <div class="mode-card ${state.mode==='practice'?'active':''}" onclick="setMode('practice')">
+          <div class="mode-icon">[✓]</div>
+          <div class="mode-title">Practice mode</div>
+          <div class="mode-desc">Instant feedback after each answer.</div>
+        </div>
+      </div>
+      <button class="btn-start" onclick="startExam()">Begin →</button>
+    </div>`;
+}
+
+function setMode(m) {
+  state.mode = m;
+  renderStart();
+}
+
+function startExam() {
+  state.screen = 'exam';
+  state.current = 0;
+  state.answers = {};
+  render();
+}
+
+function renderExam() {
+  const q = QUESTIONS[state.current];
+  const answered = state.answers[q.id] !== undefined;
+  const correct = ANSWERS[q.id];
+  const userAns = state.answers[q.id];
+  const showFeedback = state.mode === 'practice' && answered;
+  const total = QUESTIONS.length;
+  const answeredCount = Object.keys(state.answers).length;
+  const isLast = state.current === total - 1;
+  const allAnswered = answeredCount === total;
+
+  // Progress dots
+  let dots = '<div class="progress-track">';
+  for (let i = 0; i < total; i++) {
+    const dq = QUESTIONS[i];
+    let cls = 'p-dot';
+    if (i === state.current) cls += ' current';
+    else if (state.answers[dq.id] !== undefined) {
+      if (state.mode === 'practice') {
+        cls += state.answers[dq.id] === ANSWERS[dq.id] ? ' ok' : ' bad';
+      } else {
+        cls += ' skipped';
+      }
+    }
+    dots += `<div class="${cls}" title="Q${i+1}" onclick="jumpTo(${i})"></div>`;
+  }
+  dots += '</div>';
+
+  // Options
+  let optHtml = '';
+  if (q.type === 'mcq') {
+    optHtml = '<div class="options">';
+    for (const [k, v] of Object.entries(q.options)) {
+      let cls = 'option';
+      if (answered) {
+        cls += ' locked';
+        if (showFeedback) {
+          if (k === correct) cls += ' correct';
+          else if (k === userAns) cls += ' wrong';
+        } else {
+          if (k === userAns) cls += ' selected';
+        }
+      }
+      optHtml += `<button class="${cls}" onclick="doAnswer('${q.id}','${k}')">
+        <span class="opt-key">${k}</span><span>${v}</span>
+      </button>`;
+    }
+    optHtml += '</div>';
+  } else {
+    let tCls = 'tf-btn', fCls = 'tf-btn';
+    if (answered) {
+      tCls += ' locked'; fCls += ' locked';
+      if (showFeedback) {
+        tCls += correct === true ? ' correct' : (userAns === true ? ' wrong' : '');
+        fCls += correct === false ? ' correct' : (userAns === false ? ' wrong' : '');
+      } else {
+        if (userAns === true) tCls += ' selected';
+        if (userAns === false) fCls += ' selected';
+      }
+    }
+    optHtml = `<div class="tf-row">
+      <button class="${tCls}" onclick="doAnswer('${q.id}',true)">True</button>
+      <button class="${fCls}" onclick="doAnswer('${q.id}',false)">False</button>
+    </div>`;
+  }
+
+  let unansweredNotice = '';
+  if (state.mode === 'exam' && isLast && !allAnswered) {
+    const missing = total - answeredCount;
+    unansweredNotice = `<div class="notice">${missing} question${missing!==1?'s':''} unanswered — use the dots above to navigate back.</div>`;
+  }
+
+  let navRight = '';
+  if (!isLast) {
+    navRight = `<button class="btn" onclick="nextQ()">Next →</button>`;
+  } else {
+    navRight = `<button class="btn primary" onclick="submitExam()" ${state.mode==='exam'&&!allAnswered?'disabled':''}>Submit exam</button>`;
+  }
+
+  app().innerHTML = `
+    ${dots}
+    <div class="q-header">
+      <span class="q-num">Q${state.current+1} of ${total}</span>
+      <span class="q-section-badge">${q.section} · ${q.type==='mcq'?'MCQ':'True / False'}</span>
+    </div>
+    <div class="q-text">${q.text}</div>
+    ${optHtml}
+    ${unansweredNotice}
+    <div class="nav-row">
+      <button class="btn" onclick="prevQ()" ${state.current===0?'disabled':''}>← Previous</button>
+      <span class="nav-center">${answeredCount} / ${total}</span>
+      ${navRight}
+    </div>`;
+}
+
+function doAnswer(id, val) {
+  if (state.mode === 'practice' && state.answers[id] !== undefined) return;
+  state.answers[id] = val;
+  render();
+}
+
+function nextQ() { if (state.current < QUESTIONS.length - 1) { state.current++; render(); } }
+function prevQ() { if (state.current > 0) { state.current--; render(); } }
+function jumpTo(i) { state.current = i; render(); }
+
+function submitExam() {
+  state.screen = 'results';
+  render();
+}
+
+function renderResults() {
+  let correct = 0, mcqC = 0, tfC = 0;
+  QUESTIONS.forEach(q => {
+    if (state.answers[q.id] === ANSWERS[q.id]) {
+      correct++;
+      q.type === 'mcq' ? mcqC++ : tfC++;
+    }
+  });
+  
+  const total = QUESTIONS.length;
+  const totalMcq = QUESTIONS.filter(q => q.type === 'mcq').length;
+  const totalTf = QUESTIONS.filter(q => q.type === 'tf').length;
+  const pct = Math.round((correct / total) * 100);
+  const grade = pct>=90?'A':pct>=80?'B':pct>=70?'C':pct>=60?'D':'F';
+
+  let reviewHtml = '';
+  QUESTIONS.forEach((q, i) => {
+    const ok = state.answers[q.id] === ANSWERS[q.id];
+    if (!ok) {
+      const ca = ANSWERS[q.id];
+      let correctText = '';
+      if (q.type === 'mcq') correctText = `${ca}) ${q.options[ca]}`;
+      else correctText = ca ? 'True' : 'False';
+      let yourText = '';
+      if (state.answers[q.id] !== undefined) {
+        if (q.type === 'mcq') yourText = `${state.answers[q.id]}) ${q.options[state.answers[q.id]]}`;
+        else yourText = state.answers[q.id] ? 'True' : 'False';
+      } else {
+        yourText = 'Not answered';
+      }
+      reviewHtml += `<div class="review-item">
+        <div class="review-qnum">Q${i+1} · ${q.section}</div>
+        <div class="review-qtext">${q.text}</div>
+        <div class="review-your">✗ Your answer: ${yourText}</div>
+        <div class="review-correct">✓ Correct: ${correctText}</div>
+      </div>`;
+    }
+  });
+
+  app().innerHTML = `
+    <div class="results-wrap">
+      <div class="score-hero">
+        <div class="big-num">${pct}%</div>
+        <div class="grade-badge">Grade ${grade}</div>
+        <div class="results-grid">
+          <div class="r-cell"><div class="rn">${correct}<span style="font-size:14px;color:var(--text-tertiary)">/${total}</span></div><div class="rl">Correct</div></div>
+          <div class="r-cell"><div class="rn">${mcqC}<span style="font-size:14px;color:var(--text-tertiary)">/${totalMcq}</span></div><div class="rl">MCQ</div></div>
+          <div class="r-cell"><div class="rn">${tfC}<span style="font-size:14px;color:var(--text-tertiary)">/${totalTf}</span></div><div class="rl">True/False</div></div>
+        </div>
+        <button class="btn-retake" onclick="goHome()">← Take again</button>
+      </div>
+      ${reviewHtml ? `<div class="review-section"><h2>Incorrect answers (${total-correct})</h2>${reviewHtml}</div>` : '<div style="text-align:center;padding:2rem;font-family:var(--mono);font-size:13px;color:var(--text-tertiary);">Perfect score — all ' + total + ' correct.</div>'}
+    </div>`;
+}
+
+function goHome() {
+  state = { screen: 'start', mode: state.mode, current: 0, answers: {}, submitted: false };
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
